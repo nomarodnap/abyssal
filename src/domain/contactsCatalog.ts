@@ -137,24 +137,24 @@ export const SONAR_CONTACTS: readonly SonarContact[] = [
         label: 'Weighted Brass Thermistor Nose',
         detail:
           'Ballasted hydrodynamic nose cone housing a precision glass-bead thermistor calibrated to sample seawater temperature every 65 cm of freefall.',
-        xPercent: 50,
-        yPercent: 76,
+        xPercent: 18,
+        yPercent: 50,
       },
       {
         id: 'xbt-spool',
         label: 'Dual-Wound Copper Telemetry Spool',
         detail:
           'Internal bobbin engineered to pay out insulated 0.1 mm twin-lead copper wire simultaneously with a deck-mounted reel so vessel drift could not snap the feed.',
-        xPercent: 52,
-        yPercent: 46,
+        xPercent: 48,
+        yPercent: 50,
       },
       {
         id: 'xbt-fins',
         label: 'Canted Stabilizing Tail Fins',
         detail:
           'Molded hydrofoil fins imparting slow axial spin to maintain a predictable 6.5 m/s descent rate for time-to-depth conversion.',
-        xPercent: 48,
-        yPercent: 22,
+        xPercent: 76,
+        yPercent: 46,
       },
     ],
   },
@@ -239,8 +239,8 @@ export const SONAR_CONTACTS: readonly SonarContact[] = [
         label: 'Bioluminescent Esca Lure',
         detail:
           'Fleshy lantern colonized by obligate Photobacterium symbionts; muscular shutters modulate its 475 nm glow to mimic drifting planktonic prey.',
-        xPercent: 26,
-        yPercent: 26,
+        xPercent: 19,
+        yPercent: 45,
       },
       {
         id: 'angler-illicium',
@@ -318,8 +318,8 @@ export const SONAR_CONTACTS: readonly SonarContact[] = [
         label: 'Ammonia-Buoyed Mantle & Siphon',
         detail:
           'Torpedo-shaped mantle cavity pressurized for directional jet propulsion while paired lateral fins provide subtle low-energy trimming.',
-        xPercent: 74,
-        yPercent: 30,
+        xPercent: 72,
+        yPercent: 50,
       },
     ],
   },

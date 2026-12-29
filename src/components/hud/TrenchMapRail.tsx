@@ -34,7 +34,7 @@ export function TrenchMapRail({
     <nav
       aria-label="Trench Cross-Section Map"
       data-no-sonar="true"
-      className="fixed inset-x-3 top-[5.5rem] z-20 flex flex-row items-center gap-1.5 overflow-x-auto rounded-lg border border-[#64DFDF]/20 bg-[rgba(4,9,16,0.84)] px-2 py-1.5 backdrop-blur-md sm:top-16 md:inset-x-auto md:left-4 md:top-1/2 md:w-52 md:-translate-y-1/2 md:flex-col md:items-stretch md:gap-2.5 md:overflow-visible md:rounded-xl md:px-3 md:py-3.5"
+      className="fixed inset-x-3 top-[5.5rem] z-20 flex flex-row items-center gap-1 overflow-x-auto rounded-lg border border-[#64DFDF]/20 bg-[rgba(4,9,16,0.84)] px-1.5 py-1.5 backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:top-16 md:inset-x-auto md:left-4 md:top-1/2 md:w-52 md:-translate-y-1/2 md:flex-col md:items-stretch md:gap-2.5 md:overflow-visible md:rounded-xl md:px-3 md:py-3.5"
     >
       {/* Desktop Header */}
       <div className="hidden items-center justify-between border-b border-[#64DFDF]/18 pb-2 md:flex">
@@ -148,7 +148,7 @@ export function TrenchMapRail({
                 data-no-sonar="true"
                 aria-current={isActive ? 'location' : undefined}
                 onClick={() => onDiveToZone(zone.id)}
-                className={`group flex w-full items-center justify-between gap-1.5 rounded border px-2 py-1 text-left font-mono text-[10px] tracking-[0.12em] transition-colors md:px-2.5 md:py-1.5 ${
+                className={`group flex w-full items-center justify-between gap-1 rounded border px-1.5 py-1 text-left font-mono text-[10px] tracking-[0.1em] transition-colors md:gap-1.5 md:px-2.5 md:py-1.5 md:tracking-[0.12em] ${
                   isActive
                     ? 'border-[#00F5D4]/65 bg-[#00F5D4]/12 text-[#E6F1F5]'
                     : 'border-transparent bg-transparent text-[#96B6C5] hover:border-[#64DFDF]/35 hover:bg-[rgba(12,24,38,0.6)] hover:text-[#E6F1F5]'

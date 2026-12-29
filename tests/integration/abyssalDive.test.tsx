@@ -365,28 +365,41 @@ describe('ABYSSAL Dive — Seam 6 Full Integration', () => {
     const touchdown = document.getElementById('touchdown-finale') as HTMLElement;
     expect(within(touchdown).getByRole('heading', { name: 'Specimens (0 / 8)' })).toBeInTheDocument();
 
-    // Clicking Midnight on Trench Cross-Section Map dives to >= 1,000m and auto-engages Spotlight
+    // Clicking Midnight on Trench Cross-Section Map dives cleanly past the 1,000m boundary
+    // (+2px positive bias prevents integer rounding back into 999.9m Twilight) and auto-engages Spotlight
+    const zoneLiveRegion = screen.getByTestId('ocean-zone-live-region');
+    expect(zoneLiveRegion).toHaveAttribute('aria-live', 'polite');
+    expect(zoneLiveRegion).toHaveTextContent('');
+
     const trenchMap = screen.getByRole('navigation', { name: /trench cross-section map/i });
     await user.click(within(trenchMap).getByRole('button', { name: /midnight/i }));
 
     expect(scrollToSpy).toHaveBeenCalled();
     const lastDiveY = window.scrollY;
-    // Midnight starts at progress 0.36 of 7200px scrollable distance -> ~2592px
-    expect(lastDiveY).toBeGreaterThanOrEqual(2500);
+    // Midnight starts at progress 0.36 of 7200px scrollable distance = 2592px, plus +2px boundary bias -> 2594px
+    expect(lastDiveY).toBeGreaterThanOrEqual(2594);
+
+    const diveRoot = container.querySelector('[data-abyssal-dive="true"]') as HTMLElement;
+    expect(diveRoot).toHaveAttribute('data-ocean-zone', 'midnight');
 
     const altimeter = screen.getByRole('complementary', { name: /altimeter/i });
     expect(altimeter).toHaveTextContent('Midnight');
+    expect(altimeter.textContent).toMatch(/1,00\d\s*m/);
+
+    expect(zoneLiveRegion.textContent).toMatch(/Entered Midnight Zone, 1,00\d meters\./);
 
     const spotlightBtn = screen.getByRole('button', { name: /spotlight \[l\]/i });
     expect(spotlightBtn).toHaveAttribute('aria-pressed', 'true');
     expect(spotlightBtn).toHaveTextContent('ON');
     expect(spotlightBtn).toHaveTextContent('AUTO');
 
-    // Clicking Ascend to Surface returns to 0m (Sunlight)
+    // Clicking Ascend to Surface returns to 0m (Sunlight) and announces zone transition cleanly
     await user.click(screen.getByRole('button', { name: /ascend to surface/i }));
     expect(window.scrollY).toBe(0);
+    expect(diveRoot).toHaveAttribute('data-ocean-zone', 'sunlight');
     expect(altimeter).toHaveTextContent('0m');
     expect(altimeter).toHaveTextContent('Sunlight');
+    expect(zoneLiveRegion).toHaveTextContent('Entered Sunlight Zone, 0 meters.');
     expect(spotlightBtn).toHaveAttribute('aria-pressed', 'false');
 
     // Verify smooth GSAP camera glide starts and cancels gracefully on manual wheel input

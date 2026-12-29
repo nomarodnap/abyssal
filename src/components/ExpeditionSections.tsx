@@ -62,29 +62,38 @@ export function ExpeditionSections({
             {/* Hero Opening at Surface (0m) */}
             {isFirstZone ? (
               <div className="flex min-h-[100dvh] flex-col items-center justify-center pb-24 pt-36 text-center md:py-24">
-                <p className="mb-5 font-mono text-[11px] tracking-[0.26em] text-[#B8DCE6] uppercase sm:text-xs">
-                  MARIANA TRENCH · 11°22&apos;N 142°35&apos;E · VESSEL: ABYSSAL-IV
-                </p>
+                <div
+                  data-testid="hero-scrim"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(2,10,18,0.68) 0%, rgba(2,10,18,0.34) 55%, transparent 82%)',
+                  }}
+                  className="flex max-w-3xl flex-col items-center rounded-3xl px-6 py-10 sm:px-12 sm:py-12"
+                >
+                  <p className="mb-5 font-mono text-[11px] tracking-[0.26em] text-[#D9EFF5] uppercase sm:text-xs">
+                    MARIANA TRENCH · 11°22&apos;N 142°35&apos;E · VESSEL: ABYSSAL-IV
+                  </p>
 
-                <h1 className="font-serif text-5xl font-medium tracking-[0.06em] text-[#F1F8FA] sm:text-7xl md:text-8xl">
-                  BELOW THE LIGHT.
-                </h1>
+                  <h1 className="font-serif text-5xl font-medium tracking-[0.06em] text-[#F4FAFC] sm:text-7xl md:text-8xl">
+                    BELOW THE LIGHT.
+                  </h1>
 
-                <p className="mt-6 max-w-xl font-sans text-sm leading-relaxed text-[#C2DCE5]/90 sm:text-base">
-                  A vertical oceanographic Dive from sunlit epipelagic currents to the
-                  hadal floor of Challenger Deep at 11,000 meters.
-                </p>
+                  <p className="mt-6 max-w-xl font-sans text-sm leading-relaxed text-[#D9EFF5] sm:text-base">
+                    A vertical oceanographic Dive from sunlit epipelagic currents to the
+                    hadal floor of Challenger Deep at 11,000 meters.
+                  </p>
 
-                {/* Understated Scroll Cue & Active Sonar Ping Hint */}
-                <div className="mt-14 flex flex-col items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[#9AC8D6] uppercase">
-                  <span>SCROLL TO BEGIN DIVE</span>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className="h-4 w-4 text-[#00F5D4] animate-abyssal-breathe"
-                  />
-                  <span className="mt-2 rounded-full border border-[#64DFDF]/25 bg-[rgba(4,9,16,0.58)] px-3.5 py-1 text-[10px] tracking-[0.18em] text-[#A8CFD9]">
-                    CLICK OPEN WATER TO DISPATCH ACTIVE SONAR PING
-                  </span>
+                  {/* Understated Scroll Cue & Active Sonar Ping Hint */}
+                  <div className="mt-14 flex flex-col items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[#D9EFF5] uppercase">
+                    <span>SCROLL TO BEGIN DIVE</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className="h-4 w-4 text-[#00F5D4] animate-abyssal-breathe"
+                    />
+                    <span className="mt-2 rounded-full border border-[#64DFDF]/35 bg-[rgba(4,9,16,0.72)] px-3.5 py-1 text-[10px] tracking-[0.18em] text-[#D9EFF5]">
+                      CLICK OPEN WATER TO DISPATCH ACTIVE SONAR PING
+                    </span>
+                  </div>
                 </div>
               </div>
             ) : null}
@@ -141,7 +150,14 @@ export function ExpeditionSections({
                         </h2>
                         <p className="mt-1.5 font-sans text-sm text-[#A8C5D1]">
                           Submersible ABYSSAL-IV resting on the Mariana Trench hadal plain.
-                          Current Depth: {formatDepth(telemetry.depthMeters)}.
+                          Current Depth:{' '}
+                          <span
+                            data-testid="touchdown-current-depth"
+                            className="font-mono tabular-nums text-[#E4F4F8]"
+                          >
+                            {formatDepth(telemetry.depthMeters)}
+                          </span>
+                          .
                         </p>
                       </div>
                       <div className="font-mono text-xs tracking-[0.18em] text-[#E6F1F5] tabular-nums">
@@ -203,11 +219,11 @@ export function ExpeditionSections({
                                   className="flex w-full items-center justify-between gap-3 rounded px-2 py-1.5 text-left text-[#8CA9B6] transition-colors hover:bg-[#64DFDF]/8 hover:text-[#D9ECF2]"
                                 >
                                   <div className="min-w-0">
-                                    <span className="block truncate font-mono text-xs tracking-[0.12em] uppercase">
-                                      Unlogged Specimen Signal
+                                    <span className="block font-mono text-xs tracking-[0.12em] uppercase">
+                                      Specimen Signal
                                     </span>
-                                    <span className="block font-mono text-[10px] text-[#7D9CA9] tabular-nums">
-                                      Acoustic echo near {formatDepth(contact.depthMeters)}
+                                    <span className="block font-mono text-[10px] tracking-[0.12em] text-[#8CA9B6] uppercase tabular-nums">
+                                      UNLOGGED · {formatDepth(contact.depthMeters)}
                                     </span>
                                   </div>
                                   <span className="inline-flex shrink-0 items-center gap-1 rounded border border-[#64DFDF]/25 px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-[#9AC0CE] tabular-nums">
@@ -270,11 +286,11 @@ export function ExpeditionSections({
                                   className="flex w-full items-center justify-between gap-3 rounded px-2 py-1.5 text-left text-[#8CA9B6] transition-colors hover:bg-[#64DFDF]/8 hover:text-[#D9ECF2]"
                                 >
                                   <div className="min-w-0">
-                                    <span className="block truncate font-mono text-xs tracking-[0.12em] uppercase">
-                                      Unlogged Artifact Contact
+                                    <span className="block font-mono text-xs tracking-[0.12em] uppercase">
+                                      Artifact Contact
                                     </span>
-                                    <span className="block font-mono text-[10px] text-[#7D9CA9] tabular-nums">
-                                      Sonar return near {formatDepth(contact.depthMeters)}
+                                    <span className="block font-mono text-[10px] tracking-[0.12em] text-[#8CA9B6] uppercase tabular-nums">
+                                      UNLOGGED · {formatDepth(contact.depthMeters)}
                                     </span>
                                   </div>
                                   <span className="inline-flex shrink-0 items-center gap-1 rounded border border-[#64DFDF]/25 px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-[#9AC0CE] tabular-nums">

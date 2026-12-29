@@ -139,8 +139,8 @@ export function SpecimenField({
     const spotXPx = spotlight.xNormalized * vw;
     const spotYPx = spotlight.yNormalized * vh;
     const spotRadiusPx = Math.max(
-      170,
-      spotlight.radiusNormalized * Math.max(vw, vh),
+      150,
+      spotlight.radiusNormalized * Math.min(vw, vh),
     );
     const pointer = pointerRef.current;
 
@@ -166,7 +166,7 @@ export function SpecimenField({
             if (spotlight.isOn && spotlight.intensity > 0.01) {
               const distToSpot = Math.hypot(cx - spotXPx, cy - spotYPx);
               const coneFalloff =
-                1 - smoothstep(spotRadiusPx * 0.42, spotRadiusPx * 1.18, distToSpot);
+                1 - smoothstep(spotRadiusPx * 0.42, spotRadiusPx * 1.0, distToSpot);
               spotlightLit = clamp01(coneFalloff * spotlight.intensity);
             }
 

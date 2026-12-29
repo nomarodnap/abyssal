@@ -19,6 +19,7 @@
   --color-spotlight-tungsten: #FFE5B4;
 
   /* Obsidian Surfaces */
+  --color-obsidian-surface: rgba(4, 9, 16, 0.84);
   --color-obsidian-950: #02050A;
   --color-obsidian-900: #060D17;
   --color-obsidian-800: #0C1826;
@@ -89,7 +90,7 @@ dialog::backdrop {
 
 /* Translucent Obsidian Glass surfaces for HUD & Submersible Log */
 .obsidian-glass {
-  background-color: rgba(4, 9, 16, 0.82);
+  background-color: var(--color-obsidian-surface);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(100, 223, 223, 0.18);
@@ -156,6 +157,44 @@ dialog::backdrop {
   opacity: 0.85;
   @media (prefers-reduced-motion: no-preference) {
     animation: abyssal-sonar-ring 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  }
+}
+
+/* Compositor-only entry slide for Submersible Log dialog (zero hang under reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.submersible-log-dialog[open] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease-out;
+  }
+
+  @starting-style {
+    dialog.submersible-log-dialog[open] {
+      opacity: 0;
+      transform: translate3d(0, 100%, 0);
+    }
+  }
+
+  @media (min-width: 768px) {
+    @starting-style {
+      dialog.submersible-log-dialog[open] {
+        opacity: 0;
+        transform: translate3d(100%, 0, 0);
+      }
+    }
+  }
+
+  dialog.submersible-log-dialog[open]::backdrop {
+    opacity: 1;
+    transition: opacity 220ms ease-out;
+  }
+
+  @starting-style {
+    dialog.submersible-log-dialog[open]::backdrop {
+      opacity: 0;
+    }
   }
 }
 

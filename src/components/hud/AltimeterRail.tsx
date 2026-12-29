@@ -5,12 +5,12 @@ export interface AltimeterRailProps {
   zones?: readonly OceanZoneDefinition[];
 }
 
-interface RulerTick {
+interface AltimeterTick {
   readonly label: string;
   readonly progress: number;
 }
 
-const DEFAULT_RULER_TICKS: readonly RulerTick[] = [
+const DEFAULT_ALTIMETER_TICKS: readonly AltimeterTick[] = [
   { label: '0m', progress: 0 },
   { label: '200m', progress: 0.16 },
   { label: '1,000m', progress: 0.36 },
@@ -42,12 +42,12 @@ function formatTemperature(temperatureC: number): string {
   return `${temperatureC.toFixed(1)}°C`;
 }
 
-function buildTicks(zones?: readonly OceanZoneDefinition[]): readonly RulerTick[] {
+function buildTicks(zones?: readonly OceanZoneDefinition[]): readonly AltimeterTick[] {
   if (!zones || zones.length === 0) {
-    return DEFAULT_RULER_TICKS;
+    return DEFAULT_ALTIMETER_TICKS;
   }
 
-  const ticks: RulerTick[] = zones.map((zone) => ({
+  const ticks: AltimeterTick[] = zones.map((zone) => ({
     label: formatDepth(zone.minDepthMeters),
     progress: clampUnit(zone.startProgress),
   }));
@@ -125,7 +125,7 @@ export function AltimeterRail({ telemetry, zones }: AltimeterRailProps) {
         </div>
       </div>
 
-      {/* Calibrated Vertical Ruler & Moving Depth Needle (Desktop) */}
+      {/* Calibrated Vertical Altimeter Scale & Moving Depth Needle (Desktop) */}
       <div
         aria-hidden="true"
         className="hidden border-t border-[#64DFDF]/18 pt-2.5 md:block"

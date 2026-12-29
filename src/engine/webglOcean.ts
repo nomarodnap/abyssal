@@ -198,15 +198,16 @@ void main() {
   vec2 warpedUv = clamp(screenUv + totalRefract, 0.0, 1.0);
   vec2 aspectUv = vec2((warpedUv.x - 0.5) * aspect + 0.5, warpedUv.y);
 
-  // (a) Continuous depth-reactive pelagic background gradient
+  // (a) Continuous depth-reactive pelagic background gradient (deepened epipelagic teal for >=4.5:1 Hero contrast)
   float verticalCurve = pow(clamp(warpedUv.y, 0.0, 1.0), 0.78);
-  vec3 topWater = mix(uSecondaryRgb, uPrimaryRgb * 1.18, clamp(uDarknessFactor * 0.88 + 0.14, 0.0, 1.0));
-  vec3 deepWater = uPrimaryRgb * mix(0.76, 0.42, uDarknessFactor);
+  vec3 shallowSurface = mix(uPrimaryRgb * 0.88, uSecondaryRgb * 0.42, 0.24);
+  vec3 topWater = mix(shallowSurface, uPrimaryRgb * 0.92, clamp(uDarknessFactor * 0.92, 0.0, 1.0));
+  vec3 deepWater = uPrimaryRgb * mix(0.54, 0.38, uDarknessFactor);
   vec3 color = mix(topWater, deepWater, verticalCurve);
 
   // Subtle organic pelagic water column density variation
   float waterDrift = fbm(aspectUv * 2.4 + vec2(uTime * 0.025, -uTime * 0.035));
-  color += (uPrimaryRgb * 0.22 + uSecondaryRgb * 0.06) * (waterDrift - 0.48) * (1.0 - uDarknessFactor * 0.72);
+  color += (uPrimaryRgb * 0.18 + uSecondaryRgb * 0.04) * (waterDrift - 0.48) * (1.0 - uDarknessFactor * 0.72);
 
   // Subtle volumetric downward sunbeam shafts near surface (0m - ~500m)
   float surfacePresence = (1.0 - smoothstep(0.0, 520.0, uDepthMeters)) * clamp(uCausticIntensity * 1.15, 0.0, 1.0);
@@ -215,16 +216,16 @@ void main() {
     float r1 = 0.5 + 0.5 * sin(rayX * 10.5 + uTime * 0.26);
     float r2 = 0.5 + 0.5 * sin(rayX * 19.0 - uTime * 0.19 + 1.4);
     float rNoise = valueNoise(vec2(rayX * 4.5 + uTime * 0.07, warpedUv.y * 1.4 - uTime * 0.05));
-    float shafts = pow(clamp(r1 * 0.55 + r2 * 0.35 + rNoise * 0.32, 0.0, 1.0), 2.8);
-    float shaftFade = pow(1.0 - warpedUv.y, 1.45) * (1.0 - smoothstep(0.0, 0.95, abs(warpedUv.x - 0.5) * 1.6));
-    vec3 sunTint = mix(uSecondaryRgb, vec3(0.78, 0.98, 0.98), 0.45);
-    color += sunTint * shafts * shaftFade * surfacePresence * 0.34;
+    float shafts = pow(clamp(r1 * 0.55 + r2 * 0.35 + rNoise * 0.32, 0.0, 1.0), 3.0);
+    float shaftFade = pow(1.0 - warpedUv.y, 1.55) * (1.0 - smoothstep(0.0, 0.95, abs(warpedUv.x - 0.5) * 1.6));
+    vec3 sunTint = mix(uSecondaryRgb, vec3(0.76, 0.96, 0.96), 0.38);
+    color += sunTint * shafts * shaftFade * surfacePresence * 0.18;
   }
 
   // (b) Real-time animated water caustics (strongest at 0m, fading through Twilight, 0 below 1000m)
   float causticStrength = clamp(uCausticIntensity, 0.0, 1.0);
   if (causticStrength > 0.002) {
-    float depthAtten = pow(1.0 - warpedUv.y * 0.82, 1.55);
+    float depthAtten = pow(1.0 - warpedUv.y * 0.84, 1.6);
     vec2 cUv = aspectUv * 1.05;
     // Delicate surface chromatic dispersion on bright filaments
     float disp = 0.0038 * causticStrength * (1.0 - warpedUv.y * 0.6);
@@ -232,8 +233,8 @@ void main() {
     float cG = layeredCaustics(cUv, uTime);
     float cB = layeredCaustics(cUv - vec2(disp, disp * 0.5), uTime);
     vec3 causticField = vec3(cR, cG, cB);
-    vec3 causticTint = mix(uSecondaryRgb, vec3(0.72, 0.99, 0.98), 0.5);
-    color += causticField * causticTint * depthAtten * causticStrength * 0.44;
+    vec3 causticTint = mix(uSecondaryRgb, vec3(0.72, 0.99, 0.98), 0.45);
+    color += causticField * causticTint * depthAtten * causticStrength * 0.26;
   }
 
   // (c) Pitch-dark abyssal veil driven by darknessFactor
@@ -439,15 +440,15 @@ function render2DFallback(
   const safeH = Math.max(height, 1);
   const darkness = clamp(state.darknessFactor, 0, 1);
 
-  // 1. Pelagic vertical gradient
+  // 1. Pelagic vertical gradient (deep epipelagic teal top stop for >=4.5:1 Hero contrast)
   const grad = ctx.createLinearGradient(0, 0, 0, safeH);
-  grad.addColorStop(0, state.palette.secondaryHex);
-  grad.addColorStop(0.45, state.palette.primaryHex);
+  grad.addColorStop(0, state.palette.primaryHex);
+  grad.addColorStop(0.55, darkness < 0.35 ? '#072C3D' : state.palette.primaryHex);
   grad.addColorStop(1, '#010306');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, safeW, safeH);
 
-  // 2. Surface caustic shimmer ribbons when shallow
+  // 2. Surface caustic shimmer ribbons when shallow (restrained highlight without cyan washout)
   const caustic = clamp(state.causticIntensity, 0, 1);
   if (caustic > 0.02) {
     ctx.save();
@@ -457,9 +458,9 @@ function render2DFallback(
       const phase = simTimeSec * 0.4 + i * 1.35;
       const cx = safeW * (0.15 + (i / bandCount) * 0.72 + Math.sin(phase) * 0.04);
       const cy = safeH * (0.12 + (i % 3) * 0.14);
-      const radius = Math.max(safeW, safeH) * 0.24;
+      const radius = Math.max(safeW, safeH) * 0.22;
       const shimmer = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-      shimmer.addColorStop(0, `rgba(100, 223, 223, ${(caustic * 0.18).toFixed(3)})`);
+      shimmer.addColorStop(0, `rgba(100, 223, 223, ${(caustic * 0.11).toFixed(3)})`);
       shimmer.addColorStop(1, 'rgba(100, 223, 223, 0)');
       ctx.fillStyle = shimmer;
       ctx.fillRect(0, 0, safeW, safeH);

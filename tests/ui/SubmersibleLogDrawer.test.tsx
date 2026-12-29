@@ -114,6 +114,7 @@ describe('SubmersibleLogDrawer — native modal dialog contract', () => {
     expect(classTokens).not.toContain('flex');
     expect(classTokens).not.toContain('grid');
     expect(classTokens).toContain('open:flex');
+    expect(classTokens).toContain('submersible-log-dialog');
 
     // Clicking the visible Close button closes via native dialog.close() and resets returnValue
     if (dialog) {
@@ -228,22 +229,34 @@ describe('SubmersibleLogDrawer — Specimen template', () => {
       'Blueprint for vampire-squid (active: filaments)',
     );
 
-    // Habitat Depth Range bar on 0-11,000m with current depth marker
+    // Habitat Depth Range bar on 0-11,000m with primary Encounter Depth marker, secondary Dive Depth marker, and forced-colors borders
     expect(screen.getByText(/Habitat Depth Range/i)).toBeInTheDocument();
     expect(screen.getByText(/600m – 1,200m/)).toBeInTheDocument();
     expect(screen.getByText('0m')).toBeInTheDocument();
     expect(screen.getByText('11,000m')).toBeInTheDocument();
-    expect(screen.getByText(/820m/)).toBeInTheDocument();
+    expect(screen.getByText(/Encounter Depth:\s*780m/i)).toBeInTheDocument();
+    expect(screen.getByText(/Dive:\s*820m/i)).toBeInTheDocument();
 
-    // Telemetry specs & editorial field note
+    const rangeFill = screen.getByTestId('habitat-depth-range-fill');
+    expect(rangeFill.className).toContain('border');
+    expect(rangeFill.className).toContain('border-[#00F5D4]');
+
+    const encounterMarker = screen.getByTestId('habitat-encounter-depth-marker');
+    expect(encounterMarker.className).toContain('border');
+    expect(encounterMarker.className).toContain('border-[#FFE5B4]');
+    expect(screen.getByTestId('habitat-current-depth-marker')).toBeInTheDocument();
+
+    // Telemetry specs (including Encounter Depth) & editorial field note
     expect(screen.getByText('60 – 120 ATM')).toBeInTheDocument();
     expect(screen.getByText('475 nm Electric Cyan Photophores')).toBeInTheDocument();
     expect(screen.getByText('30 cm mantle length')).toBeInTheDocument();
+    expect(screen.getByText('ENCOUNTER DEPTH')).toBeInTheDocument();
+    expect(screen.getByText('780m')).toBeInTheDocument();
     expect(screen.getByText("11°22.5'N 142°35.6'E")).toBeInTheDocument();
     expect(screen.getByText(vampireSquidFixture.fieldNote)).toBeInTheDocument();
   });
 
-  it('renders a clean fallback Anatomy Blueprint schematic when renderBlueprint is omitted', () => {
+  it('renders a clean fallback Anatomy Blueprint schematic when renderBlueprint is omitted and hides secondary Dive marker at exact Encounter Depth', () => {
     render(
       <SubmersibleLogDrawer
         contact={vampireSquidFixture}
@@ -255,6 +268,8 @@ describe('SubmersibleLogDrawer — Specimen template', () => {
 
     expect(screen.getByTestId('default-anatomy-blueprint')).toBeInTheDocument();
     expect(screen.queryByText('LOGGED')).not.toBeInTheDocument();
+    expect(screen.getByTestId('habitat-encounter-depth-marker')).toBeInTheDocument();
+    expect(screen.queryByTestId('habitat-current-depth-marker')).not.toBeInTheDocument();
   });
 });
 

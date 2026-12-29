@@ -698,11 +698,21 @@ export function useDiveController({
     }
 
     const targets = collectSonarTargets(targetElementsRef.current);
-    const { state: nextState, newlyLocked } = stepSonarState(prev, {
+    const viewportWidth =
+      typeof window !== 'undefined' && window.innerWidth > 0 ? window.innerWidth : undefined;
+    const viewportHeight =
+      typeof window !== 'undefined' && window.innerHeight > 0 ? window.innerHeight : undefined;
+    const stepInput: Parameters<typeof stepSonarState>[1] & {
+      readonly viewportWidth?: number;
+      readonly viewportHeight?: number;
+    } = {
       nowMs: nowMs(),
       targets,
       loggedIds: loggedIdsRef.current,
-    });
+      viewportWidth,
+      viewportHeight,
+    };
+    const { state: nextState, newlyLocked } = stepSonarState(prev, stepInput);
 
     for (let i = 0; i < newlyLocked.length; i += 1) {
       hydrophoneRef.current?.playTelemetryLock();
@@ -818,19 +828,24 @@ export function useDiveController({
   }, [cancelActiveGlide]);
 
   const glideToProgress = useCallback(
-    (targetProgress: number) => {
+    (targetProgress: number, boundaryBiasPx = 0) => {
       const clampedTarget = clamp(targetProgress, 0, 1);
       cancelActiveGlide();
       hydrophoneRef.current?.playUiClick();
 
       const { startY, maxScroll } = getScrollTrackMetrics(scrollContainerRef.current);
-      const targetY =
-        clampedTarget <= 0 ? startY : startY + Math.ceil(clampedTarget * maxScroll);
+      const targetOffsetY =
+        clampedTarget <= 0
+          ? 0
+          : Math.min(maxScroll, Math.ceil(clampedTarget * maxScroll) + boundaryBiasPx);
+      const targetY = startY + targetOffsetY;
+      const effectiveProgress =
+        maxScroll > 0 ? clamp(targetOffsetY / maxScroll, 0, 1) : clampedTarget;
 
       if (reducedMotionRef.current) {
         safeScrollToY(targetY);
         ScrollTrigger.update();
-        applyScrollProgress(clampedTarget, 0);
+        applyScrollProgress(effectiveProgress, 0);
         return;
       }
 
@@ -878,7 +893,9 @@ export function useDiveController({
   const diveToZone = useCallback(
     (zoneId: OceanZoneId) => {
       const zone = getOceanZoneById(zoneId);
-      glideToProgress(zone.startProgress);
+      // Add a tiny +2px positive bias for non-surface zones so integer scrollTo rounding
+      // never falls 0.5px shallow into the previous zone (e.g., 999.9m Twilight instead of 1,000m+ Midnight).
+      glideToProgress(zone.startProgress, zone.startProgress > 0 ? 2 : 0);
     },
     [glideToProgress],
   );

@@ -302,4 +302,67 @@ describe('sonarEngine — wavefront intersection, Telemetry Locks, and lifecycle
     expect(relocked.newlyLocked[0].lockedAtMs).toBe(7050);
     expect(relocked.newlyLocked[0].expiresAtMs).toBe(12050);
   });
+
+  it('uses isotropic ring distance scaled by sqrt(width * height) on 16:9 widescreen (1440x810) viewports', () => {
+    const horizontalTarget: SonarTargetDescriptor = {
+      ...anglerfishTarget,
+      contactId: 'giant-squid',
+      name: 'Giant Squid',
+      xNormalized: 0.5,
+      yNormalized: 0.5,
+      hitRadiusNormalized: 0.02,
+      inViewport: true,
+    };
+
+    const verticalTarget: SonarTargetDescriptor = {
+      ...anglerfishTarget,
+      contactId: 'vampire-squid',
+      name: 'Vampire Squid',
+      xNormalized: 0.2,
+      yNormalized: 0.8,
+      hitRadiusNormalized: 0.02,
+      inViewport: true,
+    };
+
+    const dispatched = triggerSonarPing(createSonarEngineState(), {
+      originX: 0.2,
+      originY: 0.5,
+      depthMeters: 1650,
+      nowMs: 1000,
+      durationMs: 1000,
+      maxRadiusNormalized: 1.0,
+    });
+
+    // On 1440x810 (pingMetric = sqrt(1440 * 810) = 1080):
+    // - verticalTarget at dy=0.30 -> 243 / 1080 = 0.225 (hits when radius >= 0.205)
+    // - horizontalTarget at dx=0.30 -> 432 / 1080 = 0.400 (hits when radius >= 0.380)
+    const stepVerticalHit = stepSonarState(dispatched.state, {
+      nowMs: 1210, // radius = 0.21
+      targets: [horizontalTarget, verticalTarget],
+      loggedIds: [],
+      viewportWidth: 1440,
+      viewportHeight: 810,
+    });
+    expect(stepVerticalHit.newlyLocked.map((lock) => lock.contactId)).toEqual(['vampire-squid']);
+
+    // At radius = 0.32 (past raw UV 0.30, before isotropic 0.38), horizontalTarget is still not struck
+    const stepBeforeHorizontal = stepSonarState(stepVerticalHit.state, {
+      nowMs: 1320,
+      targets: [horizontalTarget, verticalTarget],
+      loggedIds: [],
+      viewportWidth: 1440,
+      viewportHeight: 810,
+    });
+    expect(stepBeforeHorizontal.newlyLocked).toEqual([]);
+
+    // At radius = 0.39 (isotropic >= 0.38), horizontalTarget locks
+    const stepHorizontalHit = stepSonarState(stepBeforeHorizontal.state, {
+      nowMs: 1390,
+      targets: [horizontalTarget, verticalTarget],
+      loggedIds: [],
+      viewportWidth: 1440,
+      viewportHeight: 810,
+    });
+    expect(stepHorizontalHit.newlyLocked.map((lock) => lock.contactId)).toEqual(['giant-squid']);
+  });
 });

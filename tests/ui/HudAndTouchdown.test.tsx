@@ -53,7 +53,7 @@ const ZONES_FIXTURE: readonly OceanZoneDefinition[] = [
     id: 'midnight',
     name: 'Midnight',
     scientificName: 'Bathypelagic Zone',
-    subtitle: 'Perpetual darkness illuminated only by living light and tungsten beams.',
+    subtitle: 'Perpetual darkness illuminated only by living light and tungsten Spotlight.',
     minDepthMeters: 1000,
     maxDepthMeters: 4000,
     startProgress: 0.36,
@@ -218,7 +218,7 @@ const CONTACTS_FIXTURE: readonly SonarContact[] = [
     maxDriftPx: 26,
     fieldNote: 'Massive optical receptors detect distant bioluminescent disturbances.',
     callouts: [
-      { id: 'c1', label: 'Ocular Orbit', detail: 'Largest eyes in the animal kingdom.', xPercent: 55, yPercent: 45 },
+      { id: 'c1', label: 'Ocular Orbit', detail: 'Largest biological optical receptors documented.', xPercent: 55, yPercent: 45 },
     ],
   },
   {
@@ -285,7 +285,7 @@ const CONTACTS_FIXTURE: readonly SonarContact[] = [
     sizeSpec: '28 cm length',
     bioluminescentCueIntensity: 0.4,
     maxDriftPx: 22,
-    fieldNote: 'Deepest documented teleost fish, stabilized by high cellular TMAO.',
+    fieldNote: 'Deepest documented hadal vertebrate Specimen, stabilized by high cellular TMAO.',
     callouts: [
       { id: 'c1', label: 'Open Cranium', detail: 'Flexible cartilaginous skull.', xPercent: 45, yPercent: 45 },
     ],
@@ -509,9 +509,10 @@ describe('TrenchMapRail', () => {
 
     const nav = screen.getByRole('navigation', { name: /trench cross-section map/i });
     expect(nav).toHaveAttribute('data-no-sonar', 'true');
-    // Mobile top clearance prevents overlap with 2-row TopTelemetryBar at <640px
+    // Mobile top clearance prevents overlap with 2-row TopTelemetryBar at <640px and hides raw native scrollbar
     expect(nav.className).toContain('top-[5.5rem]');
     expect(nav.className).toContain('sm:top-16');
+    expect(nav.className).toContain('[scrollbar-width:none]');
     expect(screen.getByTestId('trench-submersible-marker')).toHaveAttribute(
       'data-progress',
       '0.480',
@@ -577,8 +578,14 @@ describe('ExpeditionSections', () => {
       screen.getByText(/1,000m · Daylight has vanished — tungsten Spotlight engages automatically/i),
     ).toBeInTheDocument();
 
-    // Touchdown Finale split counts
+    // Touchdown Finale split counts, tabular-nums current depth, and concise unlogged labels
     expect(screen.getByRole('heading', { name: /Challenger Deep Floor/i })).toBeInTheDocument();
+    const touchdownDepth = screen.getByTestId('touchdown-current-depth');
+    expect(touchdownDepth).toHaveTextContent('11,000m');
+    expect(touchdownDepth.className).toContain('font-mono');
+    expect(touchdownDepth.className).toContain('tabular-nums');
+    expect(screen.getByText('UNLOGGED · 1,650m')).toBeInTheDocument();
+    expect(screen.getByText('UNLOGGED · 5,650m')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Specimens (2 / 8)' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Artifacts (1 / 4)' })).toBeInTheDocument();
 

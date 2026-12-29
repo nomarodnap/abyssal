@@ -546,17 +546,19 @@ describe('OceanCanvasStage', () => {
     expect(vent.className).toContain('opacity-0');
     expect(floor.className).toContain('opacity-0');
 
-    expect(Number(sunbeams.style.opacity)).toBeGreaterThan(0.5);
+    expect(Number(sunbeams.style.opacity)).toBeGreaterThan(0.35);
+    expect(Number(sunbeams.style.opacity)).toBeLessThanOrEqual(0.46);
     expect(Number(trench.style.opacity)).toBe(0);
     expect(Number(vent.style.opacity)).toBe(0);
     expect(Number(floor.style.opacity)).toBe(0);
 
-    // Abyssal hydrothermal vent depth (5650m) with Spotlight OFF -> shrouded in darkness
+    // Abyssal hydrothermal vent depth (5650m) with Spotlight OFF & no Active Sonar Ping -> shrouded in darkness
     const darkAbyssalOff = createMockVisualState({
       depthMeters: 5650,
       zoneId: 'abyssal',
       darknessFactor: 1,
       causticIntensity: 0,
+      activePings: [],
       spotlight: {
         xNormalized: 0.5,
         yNormalized: 0.5,
@@ -584,12 +586,13 @@ describe('OceanCanvasStage', () => {
     expect(Number(vent.style.opacity)).toBeGreaterThan(0.5);
     expect(vent.style.maskImage).toContain('radial-gradient');
 
-    // Challenger Deep Touchdown (10990m) with Spotlight OFF -> subtle ambient floor without ghost spotlight mask
+    // Challenger Deep Touchdown (10990m) with Spotlight OFF & no ping -> subtle ambient floor without ghost spotlight mask
     const touchdownOffState = createMockVisualState({
       depthMeters: 10990,
       zoneId: 'hadal',
       darknessFactor: 1,
       causticIntensity: 0,
+      activePings: [],
       spotlight: {
         xNormalized: 0.25,
         yNormalized: 0.3,
@@ -616,5 +619,82 @@ describe('OceanCanvasStage', () => {
     rerender(React.createElement(OceanCanvasStage, { stateRef, visualState: touchdownOnState }));
     expect(Number(floor.style.opacity)).toBeGreaterThan(0.5);
     expect(floor.style.maskImage).toContain('radial-gradient');
+  });
+
+  it('reveals hidden trenchWall and hydrothermalVent contours along an Active Sonar Ping wavefront when Spotlight is OFF', () => {
+    const midnightOffNoPing = createMockVisualState({
+      depthMeters: 2400,
+      zoneId: 'midnight',
+      darknessFactor: 1,
+      causticIntensity: 0,
+      activePings: [],
+      spotlight: {
+        xNormalized: 0.1,
+        yNormalized: 0.1,
+        isOn: false,
+        manualOverride: false,
+        autoEngaged: true,
+        intensity: 0,
+        radiusNormalized: 0.3,
+        isTouchSweepMode: false,
+      },
+    });
+    const stateRef = { current: midnightOffNoPing };
+    const { container, rerender } = render(
+      React.createElement(OceanCanvasStage, { stateRef, visualState: midnightOffNoPing }),
+    );
+
+    const trench = container.querySelector('[data-plate-id="trenchWall"]') as HTMLElement;
+    const vent = container.querySelector('[data-plate-id="hydrothermalVent"]') as HTMLElement;
+
+    expect(Number(trench.style.opacity)).toBe(0);
+    expect(Number(vent.style.opacity)).toBe(0);
+
+    // Firing an Active Sonar Ping at (0.72, 0.64) reveals trenchWall along the expanding wavefront ring
+    const sonarPing: ActiveSonarPing = {
+      id: 'sonar-reveal-1',
+      originX: 0.72,
+      originY: 0.64,
+      depthMeters: 2400,
+      startedAtMs: 500,
+      durationMs: 2200,
+      progress: 0.32,
+      radiusNormalized: 0.38,
+      maxRadiusNormalized: 1.2,
+    };
+    const midnightOffWithPing = { ...midnightOffNoPing, activePings: [sonarPing] };
+    stateRef.current = midnightOffWithPing;
+    rerender(
+      React.createElement(OceanCanvasStage, { stateRef, visualState: midnightOffWithPing }),
+    );
+
+    expect(Number(trench.style.opacity)).toBeGreaterThan(0.4);
+    expect(trench.style.maskImage).toContain('radial-gradient');
+    expect(trench.style.maskImage).toContain('72.00% 64.00%');
+    // Must not contain a ghost Spotlight circle centered at cursor (10%, 10%)
+    expect(trench.style.maskImage).not.toContain('10.00% 10.00%');
+
+    // Same sonar wavefront reveals Abyssal hydrothermal vent contours at 5650m with Spotlight OFF
+    const abyssalOffWithPing = {
+      ...midnightOffWithPing,
+      depthMeters: 5650,
+      zoneId: 'abyssal' as const,
+    };
+    stateRef.current = abyssalOffWithPing;
+    rerender(
+      React.createElement(OceanCanvasStage, { stateRef, visualState: abyssalOffWithPing }),
+    );
+    expect(Number(vent.style.opacity)).toBeGreaterThan(0.4);
+    expect(vent.style.maskImage).toContain('72.00% 64.00%');
+
+    // Once the ping completes (progress >= 1), topography returns cleanly to darkness
+    const expiredPing: ActiveSonarPing = { ...sonarPing, progress: 1 };
+    const abyssalPingExpired = { ...abyssalOffWithPing, activePings: [expiredPing] };
+    stateRef.current = abyssalPingExpired;
+    rerender(
+      React.createElement(OceanCanvasStage, { stateRef, visualState: abyssalPingExpired }),
+    );
+    expect(Number(trench.style.opacity)).toBe(0);
+    expect(Number(vent.style.opacity)).toBe(0);
   });
 });

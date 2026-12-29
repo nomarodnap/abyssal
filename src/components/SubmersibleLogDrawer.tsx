@@ -241,6 +241,10 @@ export function SubmersibleLogDrawer({
     contact?.callouts[0] ??
     null;
 
+  const hasDistinctDiveDepth =
+    contact !== null &&
+    Math.round(currentDepthMeters) !== Math.round(contact.depthMeters);
+
   return (
     <dialog
       ref={dialogRef}
@@ -248,7 +252,7 @@ export function SubmersibleLogDrawer({
       data-no-sonar="true"
       onClose={handleNativeClose}
       {...({ closedby: 'any' } as Record<string, string>)}
-      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[88dvh] w-full max-w-none overflow-hidden rounded-t-2xl border border-[#64DFDF]/25 bg-[rgba(4,9,16,0.84)] p-0 text-[#E6F1F5] backdrop-blur-md open:flex open:flex-col md:inset-y-0 md:left-auto md:right-0 md:top-0 md:h-dvh md:max-h-dvh md:w-full md:max-w-lg md:rounded-none md:rounded-l-2xl md:border-y-0 md:border-r-0"
+      className="submersible-log-dialog fixed inset-x-0 bottom-0 top-auto m-0 max-h-[88dvh] w-full max-w-none overflow-hidden rounded-t-2xl border border-[#64DFDF]/25 bg-[var(--color-obsidian-surface)] p-0 text-[#E6F1F5] backdrop-blur-md open:flex open:flex-col md:inset-y-0 md:left-auto md:right-0 md:top-0 md:h-dvh md:max-h-dvh md:w-full md:max-w-lg md:rounded-none md:rounded-l-2xl md:border-y-0 md:border-r-0"
     >
       {contact !== null && (
         <div className="flex h-full flex-col overflow-hidden">
@@ -382,7 +386,8 @@ export function SubmersibleLogDrawer({
                   {/* 0-11,000m Depth Bar */}
                   <div className="relative mt-3 h-3 w-full rounded-full border border-[#64DFDF]/25 bg-[#02050A]">
                     <div
-                      className="absolute top-0 bottom-0 rounded-full bg-[#00F5D4]/45"
+                      data-testid="habitat-depth-range-fill"
+                      className="absolute top-0 bottom-0 rounded-full border border-[#00F5D4] bg-[#00F5D4]/45"
                       style={{
                         left: `${clampPercent(
                           (contact.habitatMinDepthMeters / MAX_TRENCH_DEPTH_METERS) * 100,
@@ -398,23 +403,43 @@ export function SubmersibleLogDrawer({
                         )}%`,
                       }}
                     />
-                    {/* Current Submersible Depth Marker */}
+                    {/* Secondary Live Dive Depth Indicator (when vessel depth differs from encounter depth) */}
+                    {hasDistinctDiveDepth && (
+                      <div
+                        data-testid="habitat-current-depth-marker"
+                        title={`Live Dive Depth: ${formatDepth(currentDepthMeters)}`}
+                        style={{
+                          left: `${clampPercent(
+                            (currentDepthMeters / MAX_TRENCH_DEPTH_METERS) * 100,
+                          )}%`,
+                        }}
+                        className="absolute -top-0.5 bottom-[-2px] w-1 -translate-x-1/2 rounded-full border border-[#64DFDF] bg-[#64DFDF]/80"
+                      />
+                    )}
+                    {/* Primary Specimen Encounter Depth Marker */}
                     <div
-                      data-testid="habitat-current-depth-marker"
-                      title={`Current Dive Depth: ${formatDepth(currentDepthMeters)}`}
+                      data-testid="habitat-encounter-depth-marker"
+                      title={`Encounter Depth: ${formatDepth(contact.depthMeters)}`}
                       style={{
                         left: `${clampPercent(
-                          (currentDepthMeters / MAX_TRENCH_DEPTH_METERS) * 100,
+                          (contact.depthMeters / MAX_TRENCH_DEPTH_METERS) * 100,
                         )}%`,
                       }}
-                      className="absolute -top-1 bottom-[-4px] w-1 -translate-x-1/2 rounded-full bg-[#FFE5B4]"
+                      className="absolute -top-1 bottom-[-4px] w-1.5 -translate-x-1/2 rounded-full border border-[#FFE5B4] bg-[#FFE5B4]"
                     />
                   </div>
 
-                  <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-[#8FB3C2] tabular-nums">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-[#8FB3C2] tabular-nums">
                     <span>0m</span>
-                    <span className="text-[#FFE5B4]">
-                      Current Depth: {formatDepth(currentDepthMeters)}
+                    <span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5">
+                      <span className="text-[#FFE5B4]">
+                        Encounter Depth: {formatDepth(contact.depthMeters)}
+                      </span>
+                      {hasDistinctDiveDepth && (
+                        <span className="text-[#9AC5D4]">
+                          Dive: {formatDepth(currentDepthMeters)}
+                        </span>
+                      )}
                     </span>
                     <span>11,000m</span>
                   </div>
@@ -448,6 +473,14 @@ export function SubmersibleLogDrawer({
                       </dd>
                     </div>
                     <div className="rounded border border-[#64DFDF]/18 bg-[rgba(6,13,23,0.62)] p-3">
+                      <dt className="text-[9px] tracking-[0.18em] text-[#8FB3C2] uppercase">
+                        ENCOUNTER DEPTH
+                      </dt>
+                      <dd className="mt-1 text-xs font-medium text-[#E6F1F5] tabular-nums">
+                        {formatDepth(contact.depthMeters)}
+                      </dd>
+                    </div>
+                    <div className="col-span-2 rounded border border-[#64DFDF]/18 bg-[rgba(6,13,23,0.62)] p-3">
                       <dt className="text-[9px] tracking-[0.18em] text-[#8FB3C2] uppercase">
                         COORDINATES
                       </dt>

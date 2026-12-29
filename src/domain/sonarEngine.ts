@@ -38,6 +38,8 @@ export interface StepSonarStateInput {
   readonly nowMs: number;
   readonly targets: readonly SonarTargetDescriptor[];
   readonly loggedIds?: ReadonlySet<SonarContactId> | readonly SonarContactId[];
+  readonly viewportWidth?: number;
+  readonly viewportHeight?: number;
 }
 
 export interface StepSonarStateResult {
@@ -123,8 +125,16 @@ export function stepSonarState(
     return { state, newlyLocked: [] };
   }
 
-  const { nowMs, targets } = input;
+  const { nowMs, targets, viewportWidth, viewportHeight } = input;
   const loggedSet = toLoggedSet(input.loggedIds);
+  const useIsotropicMetric =
+    viewportWidth !== undefined &&
+    viewportHeight !== undefined &&
+    Number.isFinite(viewportWidth) &&
+    Number.isFinite(viewportHeight) &&
+    viewportWidth > 0 &&
+    viewportHeight > 0;
+  const pingMetric = useIsotropicMetric ? Math.sqrt(viewportWidth * viewportHeight) : 1;
 
   const visibleTargetsById = new Map<SonarContactId, SonarTargetDescriptor>();
   const visibleTargets: SonarTargetDescriptor[] = [];
@@ -168,10 +178,11 @@ export function stepSonarState(
 
     if (hitExpiresAtMs > nowMs) {
       for (const target of visibleTargets) {
-        const distance = Math.hypot(
-          target.xNormalized - ping.originX,
-          target.yNormalized - ping.originY,
-        );
+        const dx = target.xNormalized - ping.originX;
+        const dy = target.yNormalized - ping.originY;
+        const distance = useIsotropicMetric
+          ? Math.hypot(dx * viewportWidth, dy * viewportHeight) / pingMetric
+          : Math.hypot(dx, dy);
         const hitRadius = target.hitRadiusNormalized ?? DEFAULT_TARGET_HIT_RADIUS_NORMALIZED;
 
         if (nextRadius >= distance - hitRadius && prevRadius <= distance + hitRadius) {

@@ -1,7 +1,8 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   OCEAN_ZONES,
   SONAR_CONTACTS,
+  type OceanZoneId,
   type SonarContactId,
 } from './domain';
 import { OceanCanvasStage } from './components/OceanCanvasStage';
@@ -73,6 +74,31 @@ export function App() {
   const handleToggleHydrophone = useCallback(() => {
     void toggleHydrophone();
   }, [toggleHydrophone]);
+
+  // Throttled, non-spammy polite live announcement updating ONLY on Ocean Zone change or Touchdown entry
+  const latestDepthRef = useRef<number>(telemetry.depthMeters);
+  latestDepthRef.current = telemetry.depthMeters;
+  const prevZoneIdRef = useRef<OceanZoneId>(telemetry.zoneId);
+  const prevTouchdownRef = useRef<boolean>(telemetry.isTouchdown);
+  const [zoneAnnouncement, setZoneAnnouncement] = useState<string>('');
+
+  useEffect(() => {
+    const zoneChanged = telemetry.zoneId !== prevZoneIdRef.current;
+    const enteredTouchdown = telemetry.isTouchdown && !prevTouchdownRef.current;
+    prevZoneIdRef.current = telemetry.zoneId;
+    prevTouchdownRef.current = telemetry.isTouchdown;
+
+    if (!zoneChanged && !enteredTouchdown) {
+      return;
+    }
+
+    const formattedMeters = Math.round(latestDepthRef.current).toLocaleString('en-US');
+    if (enteredTouchdown) {
+      setZoneAnnouncement(`Touchdown at Challenger Deep, ${formattedMeters} meters.`);
+    } else {
+      setZoneAnnouncement(`Entered ${telemetry.zoneName} Zone, ${formattedMeters} meters.`);
+    }
+  }, [telemetry.zoneId, telemetry.zoneName, telemetry.isTouchdown]);
 
   return (
     <div
@@ -149,6 +175,17 @@ export function App() {
         )}
         onCalloutSelect={handleCalloutSelect}
       />
+
+      {/* Non-spammy polite live region for Ocean Zone transitions & Touchdown */}
+      <div
+        data-testid="ocean-zone-live-region"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {zoneAnnouncement}
+      </div>
 
       {/* Non-spammy live region for Active Sonar & Telemetry Lock announcements */}
       <div
